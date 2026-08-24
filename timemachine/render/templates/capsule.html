@@ -1,0 +1,293 @@
+{# ===========================================================================
+   The rendered time capsule.
+
+   Self-contained on purpose: all CSS is inline in this file, there are no
+   external requests, and no JavaScript at all. That means a saved capsule
+   still works years from now, offline, and there is no script surface for
+   untrusted content to attack.
+
+   Jinja autoescaping is ON (set in capsule.py), so every {{ value }} below is
+   HTML-escaped automatically. Links go through the safe_url filter, which
+   returns empty for anything that isn't plain http(s).
+   =========================================================================== #}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ c.headline }}</title>
+{# No external resources are loaded, so the strictest possible policy applies. #}
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<style>
+  :root {
+    --bg: {{ theme.bg }};
+    --panel: {{ theme.panel }};
+    --ink: {{ theme.ink }};
+    --accent: {{ theme.accent }};
+    --soft: {{ theme.soft }};
+    --font: {{ theme.font }};
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 2rem 1rem 5rem;
+    background: var(--bg); color: var(--ink);
+    font-family: var(--font); line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 820px; margin: 0 auto; }
+
+  /* ---- masthead ---- */
+  header { text-align: center; margin-bottom: 2.5rem; }
+  .eyebrow {
+    text-transform: uppercase; letter-spacing: .22em;
+    font-size: .7rem; color: var(--accent); font-weight: 700;
+  }
+  h1 { font-size: clamp(1.6rem, 4.5vw, 2.6rem); line-height: 1.2; margin: .6rem 0 .4rem; }
+  .subhead { opacity: .72; font-size: .95rem; }
+  .rule { height: 3px; width: 64px; background: var(--accent); margin: 1.4rem auto 0; border-radius: 2px; }
+
+  /* ---- sections ---- */
+  section {
+    background: var(--panel); border-radius: 12px;
+    padding: 1.5rem 1.6rem; margin-bottom: 1.4rem;
+    border: 1px solid color-mix(in srgb, var(--soft) 45%, transparent);
+  }
+  h2 {
+    font-size: .82rem; text-transform: uppercase; letter-spacing: .16em;
+    color: var(--accent); margin: 0 0 1rem; font-weight: 700;
+  }
+  p { margin: 0 0 .9rem; }
+  p:last-child { margin-bottom: 0; }
+  a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+
+  /* ---- weather strip ---- */
+  .weather { display: flex; flex-wrap: wrap; gap: 1.6rem; margin-bottom: 1rem; }
+  .stat { min-width: 84px; }
+  .stat b { display: block; font-size: 1.7rem; line-height: 1.1; }
+  .stat span { font-size: .7rem; text-transform: uppercase; letter-spacing: .1em; opacity: .6; }
+
+  /* ---- lists ---- */
+  ol.chart { list-style: none; padding: 0; margin: 0; counter-reset: rank; }
+  ol.chart li {
+    display: flex; gap: .9rem; align-items: baseline;
+    padding: .5rem 0; border-bottom: 1px dashed color-mix(in srgb, var(--soft) 45%, transparent);
+  }
+  ol.chart li:last-child { border-bottom: none; }
+  .rank {
+    font-weight: 700; color: var(--accent); min-width: 2ch;
+    font-variant-numeric: tabular-nums;
+  }
+  .artist { opacity: .68; font-size: .9rem; }
+
+  ul.items { list-style: none; padding: 0; margin: 0; }
+  ul.items li { padding: .55rem 0; border-bottom: 1px dashed color-mix(in srgb, var(--soft) 45%, transparent); }
+  ul.items li:last-child { border-bottom: none; }
+  .detail { display: block; opacity: .68; font-size: .88rem; }
+
+  /* ---- prices table ---- */
+  table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+  th {
+    text-align: left; font-size: .68rem; text-transform: uppercase;
+    letter-spacing: .1em; opacity: .55; padding-bottom: .5rem; font-weight: 600;
+  }
+  td { padding: .5rem 0; border-top: 1px dashed color-mix(in srgb, var(--soft) 45%, transparent); }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .then { font-weight: 700; color: var(--accent); }
+  .now { opacity: .6; font-size: .85rem; }
+
+  /* ---- itinerary ---- */
+  .beat { display: grid; grid-template-columns: 78px 1fr; gap: 1.1rem; padding: .9rem 0; }
+  .beat + .beat { border-top: 1px dashed color-mix(in srgb, var(--soft) 45%, transparent); }
+  .beat time {
+    font-weight: 700; color: var(--accent); font-size: .82rem;
+    padding-top: .18rem; font-variant-numeric: tabular-nums;
+  }
+  .beat h3 { margin: 0 0 .3rem; font-size: 1rem; }
+  .beat p { font-size: .94rem; opacity: .88; }
+
+  /* ---- provenance ---- */
+  .meta { font-size: .84rem; opacity: .72; }
+  .meta li { margin-bottom: .35rem; }
+  .gaps { border-left: 3px solid var(--soft); padding-left: 1rem; }
+  footer { text-align: center; margin-top: 2.5rem; font-size: .76rem; opacity: .5; }
+
+  @media (max-width: 560px) {
+    .beat { grid-template-columns: 1fr; gap: .2rem; }
+  }
+  @media print {
+    body { background: #fff; color: #000; }
+    section { break-inside: avoid; border-color: #ddd; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Time Capsule</div>
+    <h1>{{ c.headline }}</h1>
+    <div class="subhead">
+      {{ c.location_resolved or c.request_echo.get('location', '') }}
+      {% if c.age %} &middot; you were {{ c.age }}{% endif %}
+      {% if c.anchor_date %} &middot; {{ c.anchor_date }}{% endif %}
+    </div>
+    <div class="rule"></div>
+  </header>
+
+  {# ---- scene setting ------------------------------------------------- #}
+  <section>
+    <h2>Your time capsule</h2>
+    {% if c.weather.high_f is not none %}
+    <div class="weather">
+      <div class="stat"><b>{{ c.weather.high_f | round | int }}&deg;</b><span>High</span></div>
+      <div class="stat"><b>{{ c.weather.low_f | round | int }}&deg;</b><span>Low</span></div>
+      <div class="stat"><b>{{ '%.2f' | format(c.weather.precipitation_in or 0) }}"</b><span>Rain</span></div>
+      <div class="stat" style="flex:1"><b style="font-size:1.05rem;padding-top:.35rem">{{ c.weather.conditions }}</b><span>Conditions</span></div>
+    </div>
+    {% endif %}
+    {% for para in c.scene_setting.split('\n') %}
+      {% if para.strip() %}<p>{{ para.strip() }}</p>{% endif %}
+    {% endfor %}
+  </section>
+
+  {# ---- what was playing ----------------------------------------------- #}
+  {% if c.top_songs %}
+  <section>
+    <h2>What was playing</h2>
+    <ol class="chart">
+      {% for song in c.top_songs %}
+      <li>
+        <span class="rank">{{ song.rank }}</span>
+        <span><b>{{ song.title }}</b><span class="artist"> &mdash; {{ song.artist }}</span></span>
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+  {% endif %}
+
+  {% if c.tv_that_morning %}
+  <section>
+    <h2>What was on</h2>
+    <ul class="items">
+      {% for item in c.tv_that_morning %}
+      <li>
+        {% set link = item.url | safe_url %}
+        {% if link %}<a href="{{ link }}" rel="noopener noreferrer nofollow" target="_blank">{{ item.title }}</a>
+        {% else %}<b>{{ item.title }}</b>{% endif %}
+        {% if item.detail %}<span class="detail">{{ item.detail }}</span>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% if c.movies_in_theaters %}
+  <section>
+    <h2>At the cinema</h2>
+    <ul class="items">
+      {% for item in c.movies_in_theaters %}
+      <li>
+        {% set link = item.url | safe_url %}
+        {% if link %}<a href="{{ link }}" rel="noopener noreferrer nofollow" target="_blank">{{ item.title }}</a>
+        {% else %}<b>{{ item.title }}</b>{% endif %}
+        {% if item.detail %}<span class="detail">{{ item.detail }}</span>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {# ---- what everyone was talking about --------------------------------- #}
+  {% if c.toys_and_games or c.headlines or c.local_news or c.sports %}
+  <section>
+    <h2>What everyone was talking about</h2>
+
+    {% for group, label in [(c.toys_and_games, 'On the shelves'), (c.headlines, 'In the news'), (c.local_news, 'Around town'), (c.sports, 'On the scoreboard')] %}
+      {% if group %}
+      <p style="margin:.2rem 0 .5rem"><span class="eyebrow">{{ label }}</span></p>
+      <ul class="items" style="margin-bottom:1.1rem">
+        {% for item in group %}
+        <li>
+          {% set link = item.url | safe_url %}
+          {% if link %}<a href="{{ link }}" rel="noopener noreferrer nofollow" target="_blank">{{ item.title }}</a>
+          {% else %}<b>{{ item.title }}</b>{% endif %}
+          {% if item.detail %}<span class="detail">{{ item.detail }}</span>{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  {# ---- what things cost ------------------------------------------------ #}
+  {% if c.prices %}
+  <section>
+    <h2>What things cost</h2>
+    <table>
+      <thead><tr><th>Item</th><th class="num">Then</th><th class="num">Today</th></tr></thead>
+      <tbody>
+        {% for p in c.prices %}
+        <tr>
+          <td>{{ p.item }}{% if p.note %}<span class="detail">{{ p.note }}</span>{% endif %}</td>
+          <td class="num then">{{ p.then_price }}</td>
+          <td class="num now">{{ p.now_equivalent or '&mdash;' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  {% endif %}
+
+  {# ---- the day itself -------------------------------------------------- #}
+  {% if c.itinerary %}
+  <section>
+    <h2>Your day</h2>
+    {% for beat in c.itinerary %}
+    <div class="beat">
+      <time>{{ beat.time }}</time>
+      <div>
+        <h3>{{ beat.title }}</h3>
+        <p>{{ beat.description }}</p>
+      </div>
+    </div>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  {# ---- provenance ------------------------------------------------------ #}
+  {% if c.gaps %}
+  <section>
+    <h2>What we couldn't verify</h2>
+    <div class="gaps meta">
+      <ul style="margin:0;padding-left:1.1rem">
+        {% for gap in c.gaps %}<li>{{ gap }}</li>{% endfor %}
+      </ul>
+    </div>
+  </section>
+  {% endif %}
+
+  {% if c.citations %}
+  <section>
+    <h2>Sources</h2>
+    <ul class="meta" style="margin:0;padding-left:1.1rem">
+      {% for cite in c.citations %}
+      <li>
+        {% set link = cite.url | safe_url %}
+        {% if link %}<a href="{{ link }}" rel="noopener noreferrer nofollow" target="_blank">{{ cite.label }}</a>
+        {% else %}{{ cite.label }}{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  <footer>
+    Generated {{ c.generated_at }} &middot; Time Machine<br>
+    Facts are linked to their sources. The day itself is a reconstruction.
+  </footer>
+
+</div>
+</body>
+</html>

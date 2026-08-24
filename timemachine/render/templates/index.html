@@ -1,0 +1,279 @@
+{# ===========================================================================
+   The homepage: "Where should we take you back to?"
+
+   Four inputs -- location, birthday, theme, year -- exactly as specified.
+   Everything else the capsule needs is derived from these.
+
+   The JavaScript here does one job: post the form, then stream progress events
+   over Server-Sent Events so the wait feels like watching something work. It
+   builds DOM nodes with textContent (never innerHTML) so nothing the server
+   sends back can inject markup.
+   =========================================================================== #}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Time Machine</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    background: #0d1117; color: #e6edf3;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    padding: 2rem 1rem;
+  }
+  .card { width: 100%; max-width: 560px; }
+  .eyebrow {
+    text-transform: uppercase; letter-spacing: .24em;
+    font-size: .68rem; color: #f0883e; font-weight: 700; text-align: center;
+  }
+  h1 {
+    font-size: clamp(1.5rem, 5vw, 2.1rem); text-align: center;
+    margin: .7rem 0 2rem; font-weight: 600; line-height: 1.25;
+  }
+  form {
+    background: #161b22; border: 1px solid #30363d;
+    border-radius: 14px; padding: 1.6rem;
+  }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  label {
+    display: block; font-size: .7rem; text-transform: uppercase;
+    letter-spacing: .11em; color: #8b949e; margin-bottom: .4rem; font-weight: 600;
+  }
+  .field { margin-bottom: 1.1rem; }
+  input, select, textarea {
+    width: 100%; padding: .65rem .8rem;
+    background: #0d1117; color: #e6edf3;
+    border: 1px solid #30363d; border-radius: 8px;
+    font-size: .95rem; font-family: inherit;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none; border-color: #f0883e;
+  }
+  textarea { resize: vertical; min-height: 60px; }
+  .hint { font-size: .74rem; color: #6e7681; margin-top: .35rem; }
+  button {
+    width: 100%; padding: .8rem; margin-top: .4rem;
+    background: #f0883e; color: #0d1117;
+    border: none; border-radius: 8px;
+    font-size: .95rem; font-weight: 700; cursor: pointer;
+    font-family: inherit;
+  }
+  button:hover:not(:disabled) { background: #ff9d5c; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+
+  /* ---- progress feed ---- */
+  #feed { margin-top: 1.2rem; display: none; }
+  #feed.on { display: block; }
+  .line {
+    font-size: .86rem; padding: .38rem 0; color: #8b949e;
+    border-bottom: 1px solid #21262d; display: flex; gap: .6rem;
+  }
+  .line:last-child { border-bottom: none; color: #e6edf3; }
+  .line .dot { color: #f0883e; }
+  .line.err .dot { color: #f85149; }
+  .err-box {
+    margin-top: 1rem; padding: .85rem 1rem;
+    background: #2d1315; border: 1px solid #f85149;
+    border-radius: 8px; font-size: .88rem; color: #ffb4ae;
+  }
+  footer { text-align: center; margin-top: 1.4rem; font-size: .74rem; color: #6e7681; }
+</style>
+</head>
+<body>
+<div class="card">
+
+  <div class="eyebrow">Time Machine</div>
+  <h1>Where should we take you back to?</h1>
+
+  <form id="form">
+    <div class="field">
+      <label for="location">Location</label>
+      <input id="location" name="location" required maxlength="120"
+             placeholder="Katy, Texas" autocomplete="off">
+      <div class="hint">The town you were in. Add the state or country if the name is common.</div>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label for="birthday">Your birthday</label>
+        <input id="birthday" name="birthday" type="date" required
+               min="1900-01-01" max="{{ today }}">
+      </div>
+      <div class="field">
+        <label for="year">Year to visit</label>
+        <input id="year" name="year" type="number" required
+               min="{{ min_year }}" max="{{ max_year }}" placeholder="2011">
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="theme">Theme</label>
+      <select id="theme" name="theme">
+        <option value="saturday_morning">Saturday morning</option>
+        <option value="summer_vacation">Summer vacation</option>
+        <option value="middle_school">Middle school</option>
+        <option value="school_night">A school night</option>
+        <option value="holiday_break">Holiday break</option>
+        <option value="birthday">Your birthday that year</option>
+        <option value="custom">Something else&hellip;</option>
+      </select>
+    </div>
+
+    <div class="field" id="custom-wrap" style="display:none">
+      <label for="custom_theme">Describe it</label>
+      <input id="custom_theme" name="custom_theme" maxlength="200"
+             placeholder="the first week of little league">
+    </div>
+
+    <div class="field">
+      <label for="exact_date">Exact date (optional)</label>
+      <input id="exact_date" name="exact_date" type="date">
+      <div class="hint">Leave blank and we'll pick a plausible day that fits the theme.</div>
+    </div>
+
+    <div class="field">
+      <label for="memory">A memory (optional)</label>
+      <textarea id="memory" name="memory" maxlength="400"
+                placeholder="Playing Beyblade with friends in the driveway"></textarea>
+      <div class="hint">Give it something to build around, and it'll check whether you're
+        remembering the right year.</div>
+    </div>
+
+    <button type="submit" id="go">Take me back</button>
+  </form>
+
+  <div id="feed"></div>
+  <footer>Runs locally. Your key never leaves your machine.</footer>
+
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var form = document.getElementById("form");
+  var button = document.getElementById("go");
+  var feed = document.getElementById("feed");
+  var themeSelect = document.getElementById("theme");
+  var customWrap = document.getElementById("custom-wrap");
+
+  // Show the free-text theme box only when "Something else..." is chosen.
+  themeSelect.addEventListener("change", function () {
+    customWrap.style.display = themeSelect.value === "custom" ? "block" : "none";
+  });
+
+  /**
+   * Append one line to the progress feed.
+   * Built with textContent, never innerHTML: server-supplied strings can
+   * therefore never become markup, no matter what a source returned.
+   */
+  function addLine(text, isError) {
+    var line = document.createElement("div");
+    line.className = "line" + (isError ? " err" : "");
+    var dot = document.createElement("span");
+    dot.className = "dot";
+    dot.textContent = isError ? "✕" : "•";
+    var body = document.createElement("span");
+    body.textContent = text;
+    line.appendChild(dot);
+    line.appendChild(body);
+    feed.appendChild(line);
+    line.scrollIntoView({ block: "nearest" });
+  }
+
+  function showError(text) {
+    var box = document.createElement("div");
+    box.className = "err-box";
+    box.textContent = text;
+    feed.appendChild(box);
+  }
+
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    button.disabled = true;
+    button.textContent = "Winding the clock…";
+    feed.className = "on";
+    feed.textContent = "";
+
+    var payload = {
+      location: document.getElementById("location").value,
+      birthday: document.getElementById("birthday").value,
+      year: parseInt(document.getElementById("year").value, 10),
+      theme: themeSelect.value,
+      custom_theme: document.getElementById("custom_theme").value,
+      memory: document.getElementById("memory").value,
+      // Send null rather than "" so Pydantic treats a blank field as absent.
+      exact_date: document.getElementById("exact_date").value || null
+    };
+
+    fetch("/api/generate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    }).then(function (response) {
+      if (!response.ok) {
+        return response.json().then(function (body) {
+          throw new Error(body.detail || ("Request failed: " + response.status));
+        });
+      }
+      // The response is a Server-Sent Events stream. Read it incrementally
+      // rather than waiting for the whole body.
+      return readStream(response.body.getReader());
+    }).catch(function (err) {
+      showError(err.message);
+      button.disabled = false;
+      button.textContent = "Try again";
+    });
+  });
+
+  function readStream(reader) {
+    var decoder = new TextDecoder();
+    var buffer = "";
+
+    function pump() {
+      return reader.read().then(function (chunk) {
+        if (chunk.done) { return; }
+        buffer += decoder.decode(chunk.value, { stream: true });
+
+        // SSE frames are separated by a blank line.
+        var frames = buffer.split("\n\n");
+        buffer = frames.pop();
+
+        frames.forEach(function (frame) {
+          var dataLine = frame.split("\n").find(function (l) {
+            return l.indexOf("data: ") === 0;
+          });
+          if (!dataLine) { return; }
+
+          var event;
+          try { event = JSON.parse(dataLine.slice(6)); }
+          catch (e) { return; }
+
+          if (event.kind === "done" && event.detail && event.detail.capsule_url) {
+            addLine("Your capsule is ready.");
+            window.location.href = event.detail.capsule_url;
+            return;
+          }
+          if (event.kind === "error") {
+            showError(event.message);
+            button.disabled = false;
+            button.textContent = "Try again";
+            return;
+          }
+          if (event.kind !== "tool_result" && event.kind !== "thinking") {
+            addLine(event.message, false);
+          }
+        });
+
+        return pump();
+      });
+    }
+    return pump();
+  }
+})();
+</script>
+</body>
+</html>

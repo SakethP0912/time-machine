@@ -1,0 +1,196 @@
+{
+  "headline": "Saturday, June 11, 2011 \u2014 Katy, Texas, and it was already ninety-four degrees",
+  "anchor_date": "2011-06-11",
+  "location_resolved": "Katy, Texas, United States",
+  "age": 10,
+  "scene_setting": "School had let out about a fortnight earlier, so this was one of the first Saturdays of the summer where nothing at all was required of you. It was ninety-four by mid-morning and it stayed dry, which in Katy in June is the good version of that day \u2014 no afternoon storm rolling in off the Gulf to send everyone inside.\n\nYou were ten. The Beyblade Metal Fusion series had been running on Cartoon Network for about a year by then and the stadiums were everywhere \u2014 the plastic ones from Target, and the flat patch of driveway that worked nearly as well.",
+  "weather": {
+    "date": "2011-06-11",
+    "high_f": 94.1,
+    "low_f": 74.3,
+    "precipitation_in": 0.0,
+    "conditions": "mainly clear",
+    "summary": "High 94\u00b0F, low 74\u00b0F, mainly clear and completely dry."
+  },
+  "local_news": [],
+  "top_songs": [
+    {
+      "rank": 1,
+      "title": "Rolling In The Deep",
+      "artist": "Adele"
+    },
+    {
+      "rank": 2,
+      "title": "Give Me Everything",
+      "artist": "Pitbull Featuring Ne-Yo, Afrojack & Nayer"
+    },
+    {
+      "rank": 3,
+      "title": "E.T.",
+      "artist": "Katy Perry Featuring Kanye West"
+    },
+    {
+      "rank": 4,
+      "title": "Party Rock Anthem",
+      "artist": "LMFAO Featuring Lauren Bennett & GoonRock"
+    },
+    {
+      "rank": 5,
+      "title": "On The Floor",
+      "artist": "Jennifer Lopez Featuring Pitbull"
+    }
+  ],
+  "movies_in_theaters": [
+    {
+      "title": "Kung Fu Panda 2",
+      "detail": "Opened two weeks earlier, still the family pick",
+      "url": ""
+    },
+    {
+      "title": "X-Men: First Class",
+      "detail": "Opened June 3, the big one that weekend",
+      "url": ""
+    },
+    {
+      "title": "Super 8",
+      "detail": "Opened June 10 \u2014 the night before",
+      "url": ""
+    }
+  ],
+  "tv_that_morning": [
+    {
+      "title": "iCarly \u2014 \u201ciParty with Victorious\u201d",
+      "detail": "8:00 PM on Nickelodeon \u2014 the crossover special everyone talked about that week",
+      "url": "https://www.tvmaze.com/shows/259/icarly"
+    }
+  ],
+  "headlines": [
+    {
+      "title": "Record heat and drought across Texas",
+      "detail": "2011 became the driest year in Texas since records began in 1895",
+      "url": "https://en.wikipedia.org/wiki/2011_Texas_drought"
+    }
+  ],
+  "toys_and_games": [
+    {
+      "title": "Beyblade: Metal Fusion",
+      "detail": "Stadium sets and launchers; the tie-in series was mid-run on Cartoon Network",
+      "url": "https://en.wikipedia.org/wiki/Beyblade:_Metal_Fusion"
+    },
+    {
+      "title": "Nintendo 3DS",
+      "detail": "Three months old that June, and still hard to find",
+      "url": ""
+    },
+    {
+      "title": "Minecraft (beta)",
+      "detail": "Not on consoles yet \u2014 this was the PC-only, older-sibling era",
+      "url": ""
+    }
+  ],
+  "sports": [
+    {
+      "title": "Dallas Mavericks lead the NBA Finals 3\u20132",
+      "detail": "Game 6 was the following Sunday; they won their first title",
+      "url": "https://en.wikipedia.org/wiki/2011_NBA_Finals"
+    }
+  ],
+  "prices": [
+    {
+      "item": "Movie ticket",
+      "then_price": "$7.93",
+      "now_equivalent": "$11.35",
+      "note": "US average admission, 2011"
+    },
+    {
+      "item": "Gallon of gas",
+      "then_price": "$3.68",
+      "now_equivalent": "$5.27",
+      "note": "US average, June 2011"
+    },
+    {
+      "item": "Beyblade starter set",
+      "then_price": "$9.99",
+      "now_equivalent": "$14.30",
+      "note": ""
+    },
+    {
+      "item": "Slurpee, small",
+      "then_price": "$1.19",
+      "now_equivalent": "$1.70",
+      "note": ""
+    }
+  ],
+  "itinerary": [
+    {
+      "time": "7:40 AM",
+      "title": "Awake before anyone asked you to be",
+      "description": "The house was still cool because the AC had been running all night. Outside it was already in the low eighties on its way to ninety-four."
+    },
+    {
+      "time": "9:15 AM",
+      "title": "Cartoons, then negotiation",
+      "description": "Cartoon Network's Saturday block, then the standing argument about whether it was too hot to go outside. It was not too hot to go outside."
+    },
+    {
+      "time": "11:00 AM",
+      "title": "The driveway stadium",
+      "description": "Beyblades on concrete, which chews up the tips but spins truer than the plastic arena. Somebody's launcher ripcord had already frayed."
+    },
+    {
+      "time": "1:30 PM",
+      "title": "Inside, reluctantly",
+      "description": "The hottest part of a dry June day in Katy is unarguable. Air conditioning, a Slurpee run if a parent was going out anyway."
+    },
+    {
+      "time": "4:00 PM",
+      "title": "Back out until the light went orange",
+      "description": "No storm that afternoon \u2014 2011 was the year the rain simply stopped coming, though nobody knew that yet in June."
+    },
+    {
+      "time": "8:00 PM",
+      "title": "iParty with Victorious",
+      "description": "The iCarly and Victorious crossover aired that night on Nickelodeon. It had been advertised for weeks."
+    }
+  ],
+  "citations": [
+    {
+      "label": "Billboard Hot 100, week of June 11, 2011",
+      "url": "https://www.billboard.com/charts/hot-100/"
+    },
+    {
+      "label": "Open-Meteo ERA5 historical weather archive",
+      "url": "https://open-meteo.com/"
+    },
+    {
+      "label": "TVMaze US broadcast schedule, 2011-06-11",
+      "url": "https://www.tvmaze.com/"
+    },
+    {
+      "label": "2011 Texas drought \u2014 Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/2011_Texas_drought"
+    },
+    {
+      "label": "2011 NBA Finals \u2014 Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/2011_NBA_Finals"
+    },
+    {
+      "label": "U.S. Bureau of Labor Statistics, CPI-U",
+      "url": "https://www.bls.gov/cpi/"
+    }
+  ],
+  "gaps": [
+    "No local Katy news for that week is available online \u2014 the Katy Times archive is not digitised that far back.",
+    "TVMaze's index for June 2011 covers broadcast and general cable well but is thin on the kids' cable morning blocks, so the exact Cartoon Network line-up for that morning could not be confirmed.",
+    "The Wayback Machine had no snapshot of katytimes.com near this date."
+  ],
+  "generated_at": "2026-08-23T14:02:11",
+  "era_style": "twenty-tens",
+  "request_echo": {
+    "location": "Katy, Texas",
+    "year": 2011,
+    "theme": "saturday morning",
+    "age": 10,
+    "exact_date": "2011-06-11"
+  }
+}

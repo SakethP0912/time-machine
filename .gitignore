@@ -1,0 +1,26 @@
+# Secrets -- never commit these.
+.env
+.env.local
+*.key
+
+# Generated output and caches
+output/
+.cache/
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.venv/
+venv/
+.coverage
+htmlcov/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
